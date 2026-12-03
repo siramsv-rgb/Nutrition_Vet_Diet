@@ -1326,7 +1326,18 @@ function toggleCard(id){
   showRERIfSelected();
 }
 
-function clearSelection(){selectedIds.clear();renderCards();if(currentView==='compare')renderCompare();}
+function clearSelection(){
+  // Reset selection AND search/filters so every card comes back
+  selectedIds.clear();
+  document.getElementById('searchBox').value='';
+  filterBrand='all'; filterSpecies='all'; filterForm='all';
+  ['#brandPills','#speciesPills','#formPills'].forEach(sel=>{
+    document.querySelectorAll(sel+' .pill').forEach((p,i)=>p.classList.toggle('active',i===0));
+  });
+  renderCards();
+  if(currentView==='compare') renderCompare();
+  showRERIfSelected();
+}
 
 // ─── COMPARE TABLE ────────────────────────────────────────────────────────────
 function renderCompare(){
