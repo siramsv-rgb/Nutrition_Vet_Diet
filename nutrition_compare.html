@@ -121,6 +121,44 @@ tr.highlight{background:#ebf8ff}
 .rer-gram-bar-bg{height:5px;background:#e2e8f0;border-radius:3px}
 .rer-gram-bar-fill{height:5px;border-radius:3px;transition:width .4s}
 
+/* ── GOAL-BASED PATIENT PANEL ─────────────────────────────── */
+.gp{background:#fff;border-radius:10px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-left:4px solid #2f855a}
+.gp-top{display:flex;align-items:center;gap:10px;padding:12px 18px;cursor:pointer;user-select:none}
+.gp-top h2{font-size:15px;color:#1a365d;font-weight:700}
+.gp-status{font-size:12px;color:#718096}
+.gp-body{padding:0 18px 16px}
+.gp-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:12px}
+.gp-field{display:flex;flex-direction:column;gap:4px}
+.gp-field label,.gp-sub{font-size:11px;font-weight:600;color:#718096;text-transform:uppercase;letter-spacing:.04em}
+.gp-field input[type=number]{width:96px;padding:5px 8px;border:1.5px solid #cbd5e0;border-radius:6px;font-size:13px}
+.gp-field select{padding:5px 8px;border:1.5px solid #cbd5e0;border-radius:6px;font-size:12px;max-width:320px}
+.gp-conds{display:flex;flex-wrap:wrap;gap:6px}
+.gp-cond{display:flex;align-items:center;gap:5px;padding:4px 10px;border:1.5px solid #cbd5e0;border-radius:16px;font-size:12px;cursor:pointer;background:#fff}
+.gp-cond.on{background:#f0fff4;border-color:#2f855a;color:#22543d;font-weight:600}
+.gp-cond input{accent-color:#2f855a}
+.gp-radio{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12px}
+.gp-hint{font-size:11px;color:#a0aec0}
+.gp-src{font-size:10px;color:#a0aec0;margin-left:6px}
+.gp-alert{font-size:12px;padding:7px 10px;border-radius:6px;margin-top:6px;line-height:1.45}
+.gp-conflict{background:#fff5f5;color:#822727}
+.gp-few{background:#fffff0;color:#744210}
+.gp-ok{background:#f0fff4;color:#22543d}
+.gp-manual ul{margin:4px 0 0 18px;font-size:12px;line-height:1.6;color:#4a5568}
+.gp-energy{font-size:12px;color:#2c5282;margin-top:4px}
+.gp-btn{padding:4px 10px;border-radius:6px;border:1.5px solid #cbd5e0;background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:#4a5568}
+.gp-btn:hover{background:#edf2f7}
+.gp-disclaimer{font-size:11px;color:#a0aec0;margin-top:10px;font-style:italic}
+.gp-block{margin-top:10px;border-radius:7px;padding:7px 9px;font-size:11px;background:#f7fafc}
+.gp-lv-green{background:#f0fff4}.gp-lv-yellow{background:#fffff0}.gp-lv-red{background:#fff5f5}
+.gp-head{font-weight:700;font-size:11px;margin-bottom:3px}
+.gp-lv-green .gp-head{color:#22543d}.gp-lv-yellow .gp-head{color:#744210}.gp-lv-red .gp-head{color:#9b2c2c}
+.gp-cname{font-weight:700;color:#4a5568;margin-top:4px}
+.gp-line{display:flex;justify-content:space-between;gap:6px;line-height:1.55}
+.gp-rng{color:#a0aec0;white-space:nowrap}
+.gp-pass{color:#276749}.gp-near{color:#975a16}.gp-fail{color:#c53030}.gp-na{color:#a0aec0}
+.gp-feed{margin-top:4px;font-weight:700;color:#1a365d}.gp-feed span{font-weight:400;color:#718096}
+.gp-delta{color:#4a5568;margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -131,6 +169,38 @@ tr.highlight{background:#ebf8ff}
 </header>
 
 <div class="container">
+  <div class="gp" id="goalPanel">
+    <div class="gp-top" onclick="gpToggle()">
+      <span id="gpArrow">▸</span><h2>🩺 ผู้ป่วย &amp; เป้าหมายทางโภชนาการ</h2>
+      <span class="gp-status" id="gpStatus">ยังไม่ได้ตั้งค่า</span>
+    </div>
+    <div class="gp-body" id="gpBody" style="display:none">
+      <div class="gp-row">
+        <div class="gp-field"><label>Species</label>
+          <div class="pills" id="gpSpecies"><div class="pill" data-v="Cat" onclick="gpSetSpecies('Cat')">Cat</div><div class="pill" data-v="Dog" onclick="gpSetSpecies('Dog')">Dog</div></div></div>
+        <div class="gp-field"><label>Life stage</label>
+          <div class="pills" id="gpStage"><div class="pill active" data-v="adult" onclick="gpSetStage('adult')">Adult</div><div class="pill" data-v="growth" onclick="gpSetStage('growth')">Growth</div></div></div>
+        <div class="gp-field"><label>BW (kg)</label><input type="number" id="gpBW" min="0" step="0.1" oninput="gpUpdate()"></div>
+        <div class="gp-field" id="gpIBWWrap" style="display:none"><label>Ideal BW (kg)</label><input type="number" id="gpIBW" min="0" step="0.1" oninput="gpUpdate()"></div>
+        <div class="gp-field"><label>พลังงาน (kcal/วัน)</label>
+          <div style="display:flex;gap:6px"><input type="number" id="gpKcal" min="0" step="1" oninput="gpUpdate()"><button class="gp-btn" onclick="gpUseRER()">ใช้ RER</button></div></div>
+        <div class="gp-field"><label>อาหารปัจจุบัน</label><select id="gpCurrent" onchange="gpUpdate()"></select></div>
+      </div>
+      <div class="gp-sub">โรค / ภาวะที่มีผลต่อการเลือกอาหาร (เลือกได้หลายข้อ)</div>
+      <div class="gp-conds" id="gpConds"></div>
+      <div id="gpHEWrap" style="display:none;margin-top:6px"><label class="gp-radio"><input type="checkbox" id="gpHE" onchange="gpUpdate()">มี hepatic encephalopathy (HE)</label></div>
+      <div id="gpPriority" style="margin-top:10px"></div>
+      <div id="gpConflicts"></div>
+      <div class="gp-energy" id="gpEnergy"></div>
+      <div class="gp-manual" id="gpManual" style="margin-top:10px"></div>
+      <div class="gp-row" style="margin:10px 0 0">
+        <label class="gp-radio"><input type="checkbox" id="gpOnlyPass" onchange="gpUpdate()">ซ่อนอาหารที่ไม่ผ่านเกณฑ์สำคัญ (โรคที่มาก่อน / NRC)</label>
+        <button class="gp-btn" onclick="gpReset()">ล้างข้อมูลผู้ป่วย</button>
+      </div>
+      <div class="gp-disclaimer">เครื่องมือช่วยตัดสินใจ ไม่ใช่ prescription · เกณฑ์อ้างอิงจากตารางกฎที่ตรวจทานแล้ว (JFMS 2025, ACVIM, AAHA, NRC 2006, AAFCO) · ตรวจอัตโนมัติเฉพาะ protein, fat, carbs, energy, form และ indication ของสูตร (จับจากข้อความ) — ค่า P, Na, K ต้องตรวจเองจาก product guide</div>
+    </div>
+  </div>
+
   <div class="filter-bar">
     <div class="filter-group">
       <label>Brand</label>
@@ -1221,6 +1291,7 @@ function setBrand(v,el){
 }
 function setSpecies(v,el){
   filterSpecies=v;
+  if(typeof patient!=='undefined' && patient.species && v!==patient.species){ patient.species=null; patient.conds=[]; patient.priority=null; document.querySelectorAll('#gpSpecies .pill').forEach(p=>p.classList.remove('active')); gpRenderConds(); gpRenderCurrent(); gpUpdate(); }
   document.querySelectorAll('#speciesPills .pill').forEach(p=>p.classList.remove('active'));
   el.classList.add('active'); renderCards();
 }
@@ -1271,7 +1342,18 @@ function renderCards(){
     grid.innerHTML='<div class="empty"><svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><p>ไม่พบข้อมูลที่ตรงกัน</p></div>';
     return;
   }
-  grid.innerHTML=foods.map(f=>{
+  let list=foods;
+  const gpOn=(typeof gpActive==='function')&&gpActive();
+  const evs={};
+  if(gpOn){
+    list.forEach(f=>evs[f.id]=evalFood(f));
+    const bad=id=>evs[id].primaryFail||evs[id].floorFail;
+    if(patient.onlyPass) list=list.filter(f=>!bad(f.id));
+    const tie=gpSortKey();
+    if(patient.conds.length) list=list.slice().sort((a,b)=>(bad(b.id)?0:1)-(bad(a.id)?0:1)||evs[b.id].score-evs[a.id].score||tie(a,b));
+    if(!list.length){ grid.innerHTML='<div class="empty"><p>ไม่มีอาหารที่ผ่านเกณฑ์โรคที่มาก่อน — ลองเอาตัวกรองออก หรือพิจารณา homemade diet โดย nutritionist</p></div>'; return; }
+  }
+  grid.innerHTML=list.map(f=>{
     const tagClass = f.brand==='Purina'?'tag-purina':f.brand==='Royal Canin'?'tag-rc':'tag-hills';
     const brandShort = f.brand==='Purina'?'Purina':f.brand==='Royal Canin'?'RC':"Hill's";
     const sel=selectedIds.has(f.id);
@@ -1314,6 +1396,7 @@ function renderCards(){
         </div>
         <div class="energy-bar"><div class="energy-bar-fill" style="width:${energyW}%"></div></div>
       </div>
+      ${gpOn?gpCardHTML(f,evs[f.id]):''}
     </div>`;
   }).join('');
 }
@@ -1474,7 +1557,382 @@ function showRERIfSelected(){
   calcRER();
 }
 
+// ─── GOAL-BASED NUTRITIONAL STRATEGY (Phase 1) ──────────────────────────────
+// Rules come from the reviewed rule sheet "ตารางกฎ Nutritional strategies" (Dec 2026).
+// Only nutrients present in FOODS (protein, fat, carbs, energy, form) are checked
+// automatically; everything else is listed for manual checking against product guides.
+
+const CONDITIONS = {
+  Cat: [
+    {id:'ckd_early', label:'CKD early (IRIS 1–2)', prio:2},
+    {id:'ckd_late',  label:'CKD late (IRIS 3–4)',  prio:1},
+    {id:'dm',        label:'Diabetes mellitus',     prio:6},
+    {id:'obesity',   label:'Obesity',               prio:7},
+    {id:'pss',       label:'PSS / HE',              prio:4},
+    {id:'ce_afr',    label:'CE / Adverse food reaction', prio:3},
+    {id:'caox',      label:'CaOx urolithiasis',     prio:8},
+    {id:'struvite',  label:'Struvite urolithiasis', prio:8},
+    {id:'urate',     label:'Urate urolithiasis',    prio:8},
+    {id:'fic',       label:'FIC',                   prio:9},
+    {id:'joint',     label:'Joint disease / OA',    prio:9},
+  ],
+  Dog: [
+    {id:'ckd',          label:'CKD',                      prio:1},
+    {id:'pancreatitis', label:'Pancreatitis (TG ปกติ)',   prio:2},
+    {id:'hypertg',      label:'Hypertriglyceridaemia (± pancreatitis)', prio:2},
+    {id:'ce_afr',       label:'CE / Adverse food reaction', prio:3},
+    {id:'pss',          label:'PSS',                      prio:4},
+    {id:'mmvd_b1',      label:'MMVD B1',                  prio:9},
+    {id:'mmvd_b2',      label:'MMVD B2',                  prio:5},
+    {id:'mmvd_c',       label:'MMVD C',                   prio:5},
+    {id:'obesity',      label:'Obesity',                  prio:7},
+    {id:'caox',         label:'CaOx urolithiasis',        prio:8},
+  ],
+};
+
+// kind: num (auto) | wet (auto, from form) | rank (sort only) | perkg (needs BW + kcal) | manual | info
+const RULES = {
+  Cat: {
+    ckd_early: [
+      {kind:'ind', re:/kidney|renal|ckd/i, label:'Renal diet'},
+      {kind:'num', n:'protein', min:7.4, max:9.0, src:'JFMS 2025 (early-stage CKD diets 74–87 g/1000 kcal)'},
+      {kind:'wet', src:'Wet ≥60% moisture (Royal Canin Academy)'},
+      {kind:'rank', dir:'high', src:'Energy-dense, palatable (JFMS 2025)'},
+      {kind:'manual', text:'Phosphorus 0.10–0.15 g/100 kcal (ไม่ต่ำกว่า 0.10 เสี่ยง hypercalcaemia)', src:'JFMS 2025'},
+      {kind:'manual', text:'Potassium 0.14–0.26 g/100 kcal (เลือกตัวสูงถ้า hypokalaemia)', src:'Cline 2016'},
+      {kind:'manual', text:'Renal claim / alkalinising', src:'JFMS 2025'},
+    ],
+    ckd_late: [
+      {kind:'ind', re:/kidney|renal|ckd|multi-organ/i, label:'Renal diet'},
+      {kind:'num', n:'protein', min:5.8, max:8.2, src:'Cline 2016 (feline renal diets 58–82 g/1000 kcal)'},
+      {kind:'wet', src:'Wet ≥60% moisture'},
+      {kind:'rank', dir:'high', src:'Energy-dense, palatable'},
+      {kind:'manual', text:'Phosphorus 0.06–0.135 g/100 kcal; titrate ตาม serum P, Ca, FGF23', src:'Cline 2016; VIN Rounds'},
+    ],
+    dm: [
+      {kind:'ind', re:/diabet|glucose/i, label:'DM diet'},
+      {kind:'num', n:'carbs', max:3.0, src:'ISFM 2015; AAHA 2026 (<3 g/100 kcal)'},
+      {kind:'num', n:'protein', min:10.0, src:'AAHA 2026 (>10 g/100 kcal)'},
+      {kind:'info', text:'AAHA 2026: แนะนำ canned หรือ canned+dry; ไม่แนะนำ high-fibre diet'},
+    ],
+    obesity: [
+      {kind:'ind', re:/obes|overweight|weight/i, label:'Weight-loss diet'},
+      {kind:'num', n:'protein', min:8.9, minDeep:10.4, src:'AAHA 2021 (80% RER: ≥8.9; 60% RER: ≥10.4)'},
+      {kind:'rank', dir:'low', src:'Low energy density (ไม่มีเกณฑ์ตัวเลข — AAHA 2021)'},
+      {kind:'manual', text:'Weight-loss / nutrient-fortified diet (ห้ามใช้ maintenance diet ลดน้ำหนัก)', src:'VIN Rounds'},
+    ],
+    pss: [
+      {kind:'ind', re:/hepatic|liver/i, label:'Hepatic diet', soft:true},
+      {kind:'num', n:'protein', min:6.5, max:8.0, src:'Purina Vet Center (5–8) + AAFCO min 6.5'},
+      {kind:'manual', text:'Highly digestible, ไม่มี organ meat, ใช้ milk/plant protein', src:'JFMS 2025; Purina VC'},
+    ],
+    ce_afr:   [{kind:'ind', re:/adverse food|allerg|hydroly|novel|food sensitiv|anallergenic|ultamino|selected protein/i, label:'Hydrolysed/novel diet'}, {kind:'manual', text:'Hydrolysed หรือ novel protein ต้องเทียบ ingredient exposure ของตัวสัตว์', src:'JFMS 2025'}],
+    caox:     [{kind:'wetOrInd', re:/oxalate/i, label:'Wet หรือ CaOx claim', src:'JFMS 2025 (wet ≥60% moisture หรือ urinary CaOx claim)'}],
+    struvite: [{kind:'ind', re:/struvite/i, label:'Struvite claim', src:'JFMS 2025'}],
+    urate:    [{kind:'ind', re:/urate|kidney|renal|ckd/i, label:'Urate หรือ CKD diet', src:'JFMS 2025'}, {kind:'manual', text:'CKD diet ต้องไม่ใช่ early-stage', src:'JFMS 2025'}],
+    fic:      [{kind:'wetOrInd', re:/fic|cystitis|flutd/i, label:'Wet หรือ FIC claim', src:'JFMS 2025'}, {kind:'info', text:'ทางเลือกอื่น: น้ำ, MEMO, analgesia'}],
+    joint:    [{kind:'ind', re:/osteoarth|joint/i, label:'Joint diet', soft:true, src:'JFMS 2025'}, {kind:'manual', text:'Omega-3 enriched + weight management', src:'JFMS 2025'}],
+  },
+  Dog: {
+    ckd: [
+      {kind:'ind', re:/kidney|renal|ckd|multi-organ/i, label:'Renal diet'},
+      {kind:'num', n:'protein', min:2.5, max:5.5, src:'Cline 2016 (canine renal diets 25–55 g/1000 kcal)'},
+      {kind:'manual', text:'Phosphorus 0.04–0.12 g/100 kcal', src:'Cline 2016'},
+      {kind:'manual', text:'Controlled Na/K, omega-3', src:'ACVIM 2024'},
+    ],
+    pancreatitis: [{kind:'num', n:'fat', max:3.5, src:'Purina Institute (<3.5 g/100 kcal)'}],
+    hypertg:      [{kind:'num', n:'fat', min:2.0, max:3.0, src:'Purina Institute (ultra-low-fat 2–3 g/100 kcal); ห้าม fat-free'}],
+    ce_afr:  [{kind:'ind', re:/adverse food|allerg|hydroly|novel|food sensitiv|anallergenic|ultamino|selected protein/i, label:'Hydrolysed/novel diet'}, {kind:'manual', text:'Novel protein ต้องเทียบ ingredient exposure ของตัวสัตว์', src:'VIN Rounds'}],
+    pss: [
+      {kind:'ind', re:/hepatic|liver/i, label:'Hepatic diet', soft:true},
+      {kind:'perkg', n:'protein', min:2.0, max:2.5, needsHE:true, src:'Merck/MSD Vet Manual (HE: 2.0–2.5 g/kg/วัน)'},
+      {kind:'manual', text:'Highly digestible, egg/dairy/soy protein, ไม่มี organ meat; ไม่มี HE ไม่ต้อง restrict', src:'VIN Rounds; Merck'},
+    ],
+    mmvd_b1: [{kind:'info', text:'ACVIM 2019: Stage B1 ไม่ต้องปรับอาหาร'}],
+    mmvd_b2: [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'manual', text:'Sodium 0.080–0.099 g/100 kcal (รวม treats)', src:'ACVIM 2019'}],
+    mmvd_c:  [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'manual', text:'Sodium 0.050–0.079 g/100 kcal; พลังงาน ~60 kcal/kg/วัน', src:'ACVIM 2019'}],
+    obesity: [
+      {kind:'ind', re:/obes|overweight|weight/i, label:'Weight-loss diet'},
+      {kind:'num', n:'protein', min:6.0, minDeep:7.9, src:'AAHA 2021 (80% RER: ≥6.0; 60% RER: ≥7.9)'},
+      {kind:'rank', dir:'low', src:'Low energy density (ไม่มีเกณฑ์ตัวเลข — AAHA 2021)'},
+    ],
+    caox: [{kind:'wetOrInd', re:/oxalate/i, label:'Wet หรือ CaOx claim', src:'VIN Rounds Case 4'}, {kind:'info', text:'ถ้าใช้ dry ให้เติมน้ำ เป้า USG <1.020'}],
+  },
+};
+
+// NRC 2006 RA / AAFCO minimum, g/100 kcal
+const FLOORS = {
+  Cat: {adult:{protein:[5.0,6.5], fat:[2.25,2.25]}, growth:{protein:[5.63,7.5], fat:[2.25,2.25]}},
+  Dog: {adult:{protein:[2.5,4.5], fat:[1.38,1.38]}, growth:{protein:[5.63,5.63], fat:[2.13,2.13]}},
+};
+
+// Curated pair notes from the "คู่โรคที่ขัดกัน" sheet
+const PAIRS = [
+  {sp:'Cat', a:['ckd_early','ckd_late'], b:['obesity'], type:'conflict', text:'CKD vs Obesity ขัดกันเรื่อง protein และ energy density — CKD stage ≥2 มาก่อน', src:'JFMS 2025 Fig 2'},
+  {sp:'Cat', a:['ckd_early','ckd_late'], b:['dm'], type:'conflict', text:'CKD diet มี CHO สูงกว่า DM diet — ให้ CKD มาก่อน แล้วเลือก renal diet ที่ CHO ต่ำสุด และปรับ insulin', src:'JFMS 2025 Case 2'},
+  {sp:'Cat', a:['ckd_early','ckd_late'], b:['ce_afr'], type:'few', text:'เข้ากันได้แต่สินค้าน้อย — เลือก diet AFR แล้วดู P ต่ำสุด; ถ้า CE กระทบ QoL มากกว่าให้ CE มาก่อน', src:'JFMS 2025 Case 1'},
+  {sp:'Cat', a:['ckd_early','ckd_late'], b:['caox'], type:'ok', text:'เข้ากันได้ — ใช้ CKD diet แบบ wet', src:'VIN Rounds Case 2'},
+  {sp:'Cat', a:['obesity'], b:['dm'], type:'ok', text:'เข้ากันได้ — weight control เป็นเป้าร่วม', src:'JFMS 2025'},
+  {sp:'Cat', a:['ce_afr'], b:['joint'], type:'ok', text:'เข้ากันได้ — omega-3 เป็นเป้าร่วม', src:'JFMS 2025 Fig 2'},
+  {sp:'Cat', a:['obesity'], b:['ce_afr'], type:'few', text:'เข้ากันได้แต่สินค้าน้อย — weight-loss diets มักมี common ingredients', src:'JFMS 2025'},
+  {sp:'Dog', a:['ckd'], b:['obesity'], type:'conflict', text:'CKD vs Obesity ขัดกันเรื่อง protein และ energy density — ลดน้ำหนักช้าลง หรืองดลดน้ำหนักถ้า proteinuria เด่น', src:'ACVIM 2024 Fig 2'},
+  {sp:'Dog', a:['ckd'], b:['mmvd_b1','mmvd_b2','mmvd_c'], type:'ok', text:'เข้ากันได้ — ใช้ renal diet ได้', src:'ACVIM 2024'},
+  {sp:'Dog', a:['ckd'], b:['pancreatitis','hypertg'], type:'conflict', text:'แทบไม่มี commercial diet — เลือก renal diet ที่ fat ไม่สูงกว่าอาหารเดิม หรือ homemade โดย nutritionist', src:'ACVIM 2024; VIN Rounds'},
+  {sp:'Dog', a:['pancreatitis'], b:['hypertg'], type:'ok', text:'เข้ากันได้ — low fat เป็นเป้าร่วม', src:'ACVIM 2024'},
+  {sp:'Dog', a:['pss'], b:['ce_afr'], type:'few', text:'เข้ากันได้แต่สินค้าน้อย — หา novel/hydrolysed ที่ protein ใกล้ hepatic diet', src:'VIN Rounds Case 3'},
+  {sp:'Dog', a:['obesity'], b:['caox'], type:'ok', text:'เข้ากันได้ — ใช้ multifunction diet urinary + weight loss ก่อน', src:'VIN Rounds Case 4'},
+];
+
+const NLABEL = {protein:'Protein', fat:'Fat', carbs:'Carbs (NFE)'};
+
+let patient = {species:null, stage:'adult', bw:null, ibw:null, kcal:null, conds:[], priority:null, he:false, currentId:'', onlyPass:false};
+
+// ─── PATIENT PANEL UI ────────────────────────────────────────────────────────
+function gpToggle(){
+  const b=document.getElementById('gpBody');
+  const open=b.style.display==='none';
+  b.style.display=open?'':'none';
+  document.getElementById('gpArrow').textContent=open?'▾':'▸';
+}
+function gpSetSpecies(sp){
+  patient.species = (patient.species===sp)?null:sp;
+  patient.conds=[]; patient.priority=null; patient.currentId=''; patient.he=false;
+  document.querySelectorAll('#gpSpecies .pill').forEach(p=>p.classList.toggle('active',p.dataset.v===patient.species));
+  // sync the existing species filter
+  filterSpecies = patient.species || 'all';
+  document.querySelectorAll('#speciesPills .pill').forEach(p=>p.classList.toggle('active',(p.textContent.trim()===(patient.species||'All'))));
+  gpRenderConds(); gpRenderCurrent(); gpUpdate();
+}
+function gpSetStage(st){
+  patient.stage=st;
+  document.querySelectorAll('#gpStage .pill').forEach(p=>p.classList.toggle('active',p.dataset.v===st));
+  gpUpdate();
+}
+function gpRenderConds(){
+  const box=document.getElementById('gpConds');
+  if(!patient.species){ box.innerHTML='<span class="gp-hint">เลือก Cat หรือ Dog ก่อน</span>'; return; }
+  box.innerHTML=CONDITIONS[patient.species].map(c=>
+    `<label class="gp-cond${patient.conds.includes(c.id)?' on':''}"><input type="checkbox" ${patient.conds.includes(c.id)?'checked':''} onchange="gpToggleCond('${c.id}')">${c.label}</label>`
+  ).join('');
+}
+function gpToggleCond(id){
+  const i=patient.conds.indexOf(id);
+  if(i>=0) patient.conds.splice(i,1); else patient.conds.push(id);
+  // default priority: lowest prio number among selected (CKD, AFR, fat-responsive first)
+  if(!patient.conds.includes(patient.priority)) patient.priority=null;
+  if(!patient.priority && patient.conds.length){
+    const defs=CONDITIONS[patient.species].filter(c=>patient.conds.includes(c.id)).sort((a,b)=>a.prio-b.prio);
+    patient.priority=defs[0].id;
+  }
+  gpRenderConds(); gpUpdate();
+}
+function gpSetPriority(id){ patient.priority=id; gpUpdate(); }
+function gpRenderCurrent(){
+  const sel=document.getElementById('gpCurrent');
+  const list=FOODS.filter(f=>!patient.species||f.species===patient.species)
+    .slice().sort((a,b)=>(a.brand+a.name+a.form).localeCompare(b.brand+b.name+b.form));
+  sel.innerHTML='<option value="">— ไม่ระบุ —</option>'+list.map(f=>
+    `<option value="${f.id}"${f.id===patient.currentId?' selected':''}>${f.brand==='Royal Canin'?'RC':f.brand} · ${f.name} (${f.form}${patient.species?'':', '+f.species})</option>`).join('');
+}
+function gpReadInputs(){
+  const num=id=>{const v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>0?v:null;};
+  patient.bw=num('gpBW'); patient.ibw=num('gpIBW'); patient.kcal=num('gpKcal');
+  patient.currentId=document.getElementById('gpCurrent').value;
+  patient.he=document.getElementById('gpHE').checked;
+  patient.onlyPass=document.getElementById('gpOnlyPass').checked;
+}
+function gpUseRER(){
+  gpReadInputs();
+  const w = patient.conds.includes('obesity') && patient.ibw ? patient.ibw : patient.bw;
+  if(!w){ alert('ใส่น้ำหนักตัวก่อน'); return; }
+  document.getElementById('gpKcal').value=Math.round(70*Math.pow(w,0.75));
+  gpUpdate();
+}
+function gpReset(){
+  ['gpBW','gpIBW','gpKcal'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('gpHE').checked=false;
+  document.getElementById('gpOnlyPass').checked=false;
+  patient.stage='adult';
+  document.querySelectorAll('#gpStage .pill').forEach(p=>p.classList.toggle('active',p.dataset.v==='adult'));
+  patient.species=null; gpSetSpecies(null);
+}
+
+// ─── RULE ENGINE ─────────────────────────────────────────────────────────────
+function gpActive(){ return !!(patient.species && (patient.conds.length || patient.stage==='growth' || patient.bw || patient.currentId)); }
+function rer(w){ return 70*Math.pow(w,0.75); }
+function gpDeep(){ // obesity: fed ≤60% RER of ideal BW → stricter protein minimum
+  if(!patient.kcal) return false;
+  const w=patient.ibw||patient.bw; if(!w) return false;
+  return patient.kcal/rer(w) <= 0.6;
+}
+function gpRules(){
+  if(!patient.species) return [];
+  const out=[];
+  patient.conds.forEach(c=>(RULES[patient.species][c]||[]).forEach(r=>out.push({...r,cond:c,primary:c===patient.priority})));
+  if(patient.stage==='growth'){
+    out.push({kind:'ind',re:/kitten|puppy|growth|junior/i,label:'สูตรสำหรับลูกสัตว์',soft:true,cond:'growth',primary:true,src:'ต้องเป็น complete & balanced for growth (JFMS 2025)'});
+    if(patient.species==='Cat') out.push({kind:'num',n:'protein',min:7.5,cond:'growth',primary:true,src:'JFMS 2025 / AAFCO growth (≥75 g/1000 kcal)'});
+  }
+  return out;
+}
+function condLabel(id){
+  if(id==='growth') return 'Growth';
+  const c=(CONDITIONS[patient.species]||[]).find(x=>x.id===id); return c?c.label:id;
+}
+function bandCheck(v,min,max){
+  if(v==null) return 'na';
+  if((min==null||v>=min)&&(max==null||v<=max)) return 'pass';
+  const tol=0.10;
+  if(min!=null&&v<min&&v>=min*(1-tol)) return 'near';
+  if(max!=null&&v>max&&v<=max*(1+tol)) return 'near';
+  return 'fail';
+}
+function dietKcal(){ return patient.kcal? patient.kcal*0.9 : null; } // treats ≤10%
+function evalFood(f){
+  const res=[]; let score=0, primaryFail=false, floorFail=false, anyNear=false, anySecFail=false;
+  gpRules().forEach(r=>{
+    let st=null, val=null, rng='';
+    if(r.kind==='num'){
+      const min = (r.minDeep && gpDeep()) ? r.minDeep : r.min;
+      val=f[r.n+'_per_100kcal']; st=bandCheck(val,min,r.max);
+      rng=(min!=null&&r.max!=null)?`${min}–${r.max}`:(min!=null?`≥${min}`:`≤${r.max}`);
+    } else if(r.kind==='ind'||r.kind==='wetOrInd'){
+      const hit=r.re.test(f.indication+' '+f.name);
+      const ok = hit || (r.kind==='wetOrInd' && f.form==='Wet');
+      st = ok?'pass':(r.soft?'near':'fail'); val = ok?'ตรง':'ไม่ตรง'; rng=r.label;
+    } else if(r.kind==='wet'){
+      st = f.form==='Wet'?'pass':'fail'; val=f.form; rng='Wet';
+    } else if(r.kind==='perkg'){
+      if(r.needsHE && !patient.he) return;
+      const dk=dietKcal();
+      if(!dk||!patient.bw||f[r.n+'_per_100kcal']==null){ st='na'; }
+      else { val=dk*f[r.n+'_per_100kcal']/100/patient.bw; st=bandCheck(val,r.min,r.max); }
+      rng=`${r.min}–${r.max} g/kg/วัน`;
+    } else return;
+    const w=r.primary?2:1;
+    if(st==='pass') score+=2*w; else if(st==='near'){ if(!r.soft) score+=1*w; anyNear=true;}
+    else if(st==='fail'){ if(r.primary) primaryFail=true; else anySecFail=true; }
+    res.push({r,st,val,rng});
+  });
+  // NRC / AAFCO floors
+  const fl=FLOORS[patient.species][patient.stage];
+  const floors=[];
+  ['protein','fat'].forEach(n=>{
+    const v=f[n+'_per_100kcal']; if(v==null) return;
+    const [nrc,aafco]=fl[n];
+    if(v<nrc){ floors.push({n,level:'red',text:`${NLABEL[n]} ${v.toFixed(2)} < NRC RA ${nrc}`}); floorFail=true; }
+    else if(v<aafco){
+      const red = patient.stage==='growth';
+      floors.push({n,level:red?'red':'yellow',text:`${NLABEL[n]} ${v.toFixed(2)} < AAFCO ${patient.stage==='growth'?'growth':'adult'} ${aafco}${red?'':' (therapeutic diet อาจต่ำกว่าโดยตั้งใจ)'}`});
+      if(red) floorFail=true;
+    }
+  });
+  // Protein requirement check (adult, needs BW + kcal)
+  let pcheck=null;
+  const dk=dietKcal(), w=(patient.conds.includes('obesity')&&patient.ibw)?patient.ibw:patient.bw;
+  if(dk && w && f.protein_per_100kcal!=null && patient.stage==='adult'){
+    const got=dk*f.protein_per_100kcal/100;
+    const need = patient.species==='Cat' ? 4.96*Math.pow(w,0.67) : 3.28*Math.pow(w,0.75);
+    pcheck={got,need,ok:got>=need};
+    if(!pcheck.ok) floorFail=true;
+  }
+  let level='green';
+  if(primaryFail||floorFail) level='red'; else if(anySecFail||anyNear) level='yellow';
+  if(!res.length && !floors.length && !pcheck) level='none';
+  return {res,score,level,primaryFail,floorFail,floors,pcheck};
+}
+function gpSortKey(){ // tie-breakers: energy rank rules, then lowest carbs when DM is not the priority
+  const ranks=gpRules().filter(r=>r.kind==='rank');
+  const prim=ranks.find(r=>r.primary)||ranks[0];
+  return (a,b)=>{
+    if(prim){ const d=(a.energy_per_100g||0)-(b.energy_per_100g||0); if(d) return prim.dir==='low'?d:-d; }
+    if(patient.conds.includes('dm')) return (a.carbs_per_100kcal??99)-(b.carbs_per_100kcal??99);
+    return 0;
+  };
+}
+function gpConflicts(){
+  const msgs=[];
+  if(!patient.species||patient.conds.length<2) return msgs;
+  // automatic: numeric ranges that cannot overlap
+  const byN={};
+  gpRules().filter(r=>r.kind==='num').forEach(r=>{
+    const min=(r.minDeep&&gpDeep())?r.minDeep:r.min;
+    (byN[r.n]=byN[r.n]||[]).push({min,max:r.max,cond:r.cond});
+  });
+  Object.entries(byN).forEach(([n,arr])=>{
+    const lo=arr.filter(x=>x.min!=null).sort((a,b)=>b.min-a.min)[0];
+    const hi=arr.filter(x=>x.max!=null).sort((a,b)=>a.max-b.max)[0];
+    if(lo&&hi&&lo.min>hi.max) msgs.push({type:'conflict',text:`${NLABEL[n]}: ${condLabel(lo.cond)} ต้องการ ≥${lo.min} แต่ ${condLabel(hi.cond)} ต้องการ ≤${hi.max} g/100 kcal → ไม่มีอาหารที่ผ่านทั้งสองโรค ต้องเลือกโรคที่มาก่อน`,src:'คำนวณจากตารางกฎ'});
+  });
+  const ranks=gpRules().filter(r=>r.kind==='rank');
+  if(ranks.some(r=>r.dir==='low')&&ranks.some(r=>r.dir==='high'))
+    msgs.push({type:'conflict',text:'Energy density: โรคหนึ่งต้องการต่ำ อีกโรคต้องการสูง — app เรียงตามโรคที่มาก่อน',src:'ตารางกฎ'});
+  PAIRS.filter(p=>p.sp===patient.species).forEach(p=>{
+    if(p.a.some(x=>patient.conds.includes(x))&&p.b.some(x=>patient.conds.includes(x))) msgs.push(p);
+  });
+  return msgs;
+}
+
+// ─── PANEL RENDER ────────────────────────────────────────────────────────────
+function gpUpdate(){
+  gpReadInputs();
+  const sp=patient.species;
+  document.getElementById('gpHEWrap').style.display=(sp==='Dog'&&patient.conds.includes('pss'))?'':'none';
+  document.getElementById('gpIBWWrap').style.display=patient.conds.includes('obesity')?'':'none';
+  // priority
+  const pr=document.getElementById('gpPriority');
+  if(patient.conds.length>1){
+    pr.innerHTML='<div class="gp-sub">โรคที่มาก่อน (priority)</div>'+patient.conds.map(c=>
+      `<label class="gp-radio"><input type="radio" name="gpPrio" ${c===patient.priority?'checked':''} onchange="gpSetPriority('${c}')">${condLabel(c)}</label>`).join('')+
+      '<div class="gp-hint">ค่าเริ่มต้น: CKD, AFR และ fat-responsive diseases มาก่อน — เปลี่ยนได้ตามดุลยพินิจ</div>';
+  } else pr.innerHTML='';
+  // conflicts
+  const cf=gpConflicts();
+  document.getElementById('gpConflicts').innerHTML=cf.map(m=>
+    `<div class="gp-alert gp-${m.type}">${m.type==='conflict'?'⚠️':m.type==='few'?'🔎':'✅'} ${m.text}<span class="gp-src">${m.src||''}</span></div>`).join('');
+  // manual checklist
+  const man=gpRules().filter(r=>r.kind==='manual'||r.kind==='info');
+  document.getElementById('gpManual').innerHTML = man.length?
+    '<div class="gp-sub">ตรวจเองจาก product guide (ยังไม่มีข้อมูลในฐานข้อมูล)</div><ul>'+man.map(r=>
+      `<li><b>${condLabel(r.cond)}:</b> ${r.text}${r.src?` <span class="gp-src">${r.src}</span>`:''}</li>`).join('')+'</ul>':'';
+  // energy summary
+  const es=document.getElementById('gpEnergy');
+  if(patient.kcal){
+    const w=(patient.conds.includes('obesity')&&patient.ibw)?patient.ibw:patient.bw;
+    es.innerHTML=`อาหารหลัก <b>${Math.round(patient.kcal*0.9)}</b> kcal + treats ≤<b>${Math.round(patient.kcal*0.1)}</b> kcal/วัน`+
+      (w?` · ${Math.round(patient.kcal/rer(w)*100)}% ของ RER${patient.conds.includes('obesity')&&patient.ibw?' (ideal BW)':''}`:'');
+  } else es.innerHTML=patient.bw?`RER = ${Math.round(rer(patient.bw))} kcal/วัน — ใส่พลังงานที่ได้จริงจาก diet history ถ้ามี`:'';
+  document.getElementById('gpStatus').textContent = gpActive()? `${patient.species} · ${patient.conds.length} โรค`:'ยังไม่ได้ตั้งค่า';
+  renderCards();
+}
+
+// ─── CARD BLOCK ──────────────────────────────────────────────────────────────
+const STL={pass:'✓',near:'△',fail:'✗',na:'?'};
+function gpCardHTML(f,ev){
+  if(!gpActive()) return '';
+  const groups=[];
+  ev.res.forEach(x=>{let g=groups.find(g=>g.c===x.r.cond); if(!g){g={c:x.r.cond,p:x.r.primary,items:[]};groups.push(g);} g.items.push(x);});
+  const lines=groups.map(g=>`<div class="gp-cname">${condLabel(g.c)}${g.p&&groups.length>1?' ★':''}</div>`+g.items.map(x=>{
+    const v = x.val==null?'—':(typeof x.val==='number'?x.val.toFixed(x.r.kind==='perkg'?2:1):x.val);
+    const nm = x.r.kind==='wet'?'Form':x.r.kind==='perkg'?'Protein/kg':(x.r.kind==='ind'||x.r.kind==='wetOrInd')?'Indication':NLABEL[x.r.n];
+    return `<div class="gp-line gp-${x.st}" title="${x.r.src||''}"><span>${STL[x.st]} ${nm} ${v}</span><span class="gp-rng">${x.rng}</span></div>`;
+  }).join('')).join('');
+  const fl=ev.floors.map(x=>`<div class="gp-line gp-${x.level==='red'?'fail':'near'}"><span>${x.level==='red'?'✗':'ⓘ'} ${x.text}</span></div>`).join('');
+  let extra='';
+  if(ev.pcheck) extra+=`<div class="gp-line gp-${ev.pcheck.ok?'pass':'fail'}"><span>${ev.pcheck.ok?'✓':'✗'} Protein ${ev.pcheck.got.toFixed(1)} g/วัน</span><span class="gp-rng">NRC ≥${ev.pcheck.need.toFixed(1)}</span></div>`;
+  const dk=dietKcal();
+  if(dk&&f.energy_per_100g) extra+=`<div class="gp-feed">🍽 ${(dk/(f.energy_per_100g/100)).toFixed(0)} g/วัน <span>(${Math.round(dk)} kcal, หลังหัก treats 10%)</span></div>`;
+  const cur=FOODS.find(x=>x.id===patient.currentId);
+  if(cur && cur.id!==f.id){
+    const d=n=>{const a=f[n+'_per_100kcal'],b=cur[n+'_per_100kcal'];if(a==null||b==null||!b)return '—';const p=(a-b)/b*100;return `${p>0?'+':''}${p.toFixed(0)}%`;};
+    extra+=`<div class="gp-delta">เทียบอาหารเดิม: P ${d('protein')} · F ${d('fat')} · CHO ${d('carbs')}</div>`;
+  } else if(cur && cur.id===f.id) extra+='<div class="gp-delta">← อาหารปัจจุบัน</div>';
+  const head={green:'เข้าเกณฑ์',yellow:'เข้าเกณฑ์บางส่วน',red:'ไม่ผ่านเกณฑ์สำคัญ',none:''}[ev.level];
+  return `<div class="gp-block gp-lv-${ev.level}">${head?`<div class="gp-head">${head}</div>`:''}${lines}${fl}${extra}</div>`;
+}
+
 // ─── INIT ────────────────────────────────────────────────────────────────────
+gpRenderConds(); gpRenderCurrent();
 renderCards();
 </script>
 </body>
