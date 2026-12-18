@@ -78,6 +78,8 @@ td:first-child,th:first-child{text-align:left;width:150px}
 .bar-carbs{background:#48bb78}
 .bar-fiber{background:#9f7aea}
 .bar-tdf{background:#6b46c1}
+.bar-moisture{background:#63b3ed}.bar-calcium{background:#a0aec0}.bar-phosphorus{background:#d53f8c}.bar-cap{background:#b794f4}
+.bar-sodium{background:#ecc94b}.bar-potassium{background:#38b2ac}.bar-magnesium{background:#718096}.bar-epa_dha{background:#3182ce}
 .vbadge{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:4px;vertical-align:middle}
 .v-ok{background:#c6f6d5;color:#22543d}.v-approx{background:#fefcbf;color:#744210}.v-unverified{background:#fed7d7;color:#822727}.v-unchecked{background:#e2e8f0;color:#4a5568}
 .src-cell{font-size:11px;color:#4a5568;line-height:1.35}
@@ -1348,11 +1350,11 @@ const FOODS = [
 
 // Compute per100g from per100kcal × energy/100
 FOODS.forEach(f=>{
-  ['protein','fat','carbs','fiber','tdf'].forEach(n=>{
+  ['protein','fat','carbs','fiber','tdf','calcium','phosphorus','sodium','potassium','magnesium','epa_dha'].forEach(n=>{
     const key = n+'_per_100g';
     const kkcal = n+'_per_100kcal';
     if(f.energy_per_100g && f[kkcal]!=null){
-      f[key] = parseFloat((f[kkcal] * f.energy_per_100g / 100).toFixed(2));
+      f[key] = parseFloat((f[kkcal] * f.energy_per_100g / 100).toFixed(4));
     } else {
       f[key] = null;
     }
@@ -1506,6 +1508,12 @@ function clearSelection(){
 }
 
 // ─── COMPARE TABLE ────────────────────────────────────────────────────────────
+function cmpVal(f,key){
+  if(key==='energy') return f.energy_per_100g;
+  if(key==='moisture') return f.moisture_pct??null;
+  if(key==='cap') return (f.calcium_per_100kcal!=null&&f.phosphorus_per_100kcal) ? f.calcium_per_100kcal/f.phosphorus_per_100kcal : null;
+  return getVal(f,key) ?? null;
+}
 function renderCompare(){
   const sel=FOODS.filter(f=>selectedIds.has(f.id));
   const tbl=document.getElementById('cmpTable');
@@ -1525,6 +1533,14 @@ function renderCompare(){
     {label:`Crude Fiber (${unit})`, key:'fiber', color:'#9f7aea', max:5},
     {label:`Total Dietary Fiber – TDF (${unit})`, key:'tdf', color:'#6b46c1', max:8},
     {label:'Energy (kcal/100g)', key:'energy', color:'#f56565', max:600},
+    {label:'Moisture (%)', key:'moisture', dec:1, max:100},
+    {label:`Calcium (${unit})`, key:'calcium', dec:3, auto:true},
+    {label:`Phosphorus (${unit})`, key:'phosphorus', dec:3, auto:true},
+    {label:'Ca:P ratio', key:'cap', dec:2, max:3},
+    {label:`Sodium (${unit})`, key:'sodium', dec:3, auto:true},
+    {label:`Potassium (${unit})`, key:'potassium', dec:3, auto:true},
+    {label:`Magnesium (${unit})`, key:'magnesium', dec:3, auto:true},
+    {label:`EPA + DHA (${unit})`, key:'epa_dha', dec:3, auto:true},
     {label:'แหล่งข้อมูล', key:'src', isSrc:true},
   ];
 
@@ -1536,12 +1552,13 @@ function renderCompare(){
   const body=rows.map((r,ri)=>{
     const cells=sel.map(f=>{
       if(r.isText) return `<td>${f[r.key]||''}</td>`;
-      if(r.isSrc) return `<td class="src-cell">${vBadge(f)}<br>${f.src||''}</td>`;
-      const rawVal = r.key==='energy' ? f.energy_per_100g : getVal(f,r.key);
-      if(rawVal==null) return '<td>—</td>';
-      const pct=Math.min(100,rawVal/r.max*100);
+      if(r.isSrc) return `<td class="src-cell">${vBadge(f)}<br>${f.src||''}${f.min_src&&f.min_src!==f.src?`<br><span style="color:#718096">แร่ธาตุ: ${f.min_src}</span>`:''}</td>`;
+      const rawVal = cmpVal(f,r.key);
+      if(rawVal==null) return '<td style="color:#a0aec0">—</td>';
+      const mx = r.auto ? Math.max(...sel.map(x=>cmpVal(x,r.key)||0))*1.15||1 : r.max;
+      const pct=Math.min(100,rawVal/mx*100);
       return `<td><div class="bar-cell">
-        <span class="td-val">${rawVal.toFixed(1)}</span>
+        <span class="td-val">${rawVal.toFixed(r.dec||1)}</span>
         <div class="bar-mini"><div class="bar-mini-fill bar-${r.key==='energy'?'energy':r.key}" style="width:${pct}%"></div></div>
       </div></td>`;
     }).join('');
