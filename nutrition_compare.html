@@ -78,6 +78,7 @@ td:first-child,th:first-child{text-align:left;width:150px}
 .bar-carbs{background:#48bb78}
 .bar-fiber{background:#9f7aea}
 .bar-tdf{background:#6b46c1}
+.sort-line{margin-top:8px;padding:5px 8px;background:#fff5f7;border-left:3px solid #d53f8c;border-radius:4px;font-size:12px;color:#2d3748}
 .bar-moisture{background:#63b3ed}.bar-calcium{background:#a0aec0}.bar-phosphorus{background:#d53f8c}.bar-cap{background:#b794f4}
 .bar-sodium{background:#ecc94b}.bar-potassium{background:#38b2ac}.bar-magnesium{background:#718096}.bar-epa_dha{background:#3182ce}
 .vbadge{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:4px;vertical-align:middle}
@@ -227,6 +228,29 @@ tr.highlight{background:#ebf8ff}
         <div class="pill active" onclick="setForm('all',this)">All</div>
         <div class="pill" onclick="setForm('Dry',this)">Dry</div>
         <div class="pill" onclick="setForm('Wet',this)">Wet</div>
+      </div>
+    </div>
+    <div class="filter-group">
+      <label>เรียงตาม</label>
+      <div style="display:flex;gap:6px">
+        <select id="sortKey" onchange="setSortKey(this.value)" style="padding:5px 8px;border:1.5px solid #cbd5e0;border-radius:6px;font-size:13px;background:#fff">
+          <option value="">ค่าเริ่มต้น</option>
+          <option value="protein">Protein</option>
+          <option value="fat">Fat</option>
+          <option value="carbs">Carbs</option>
+          <option value="fiber">Crude Fiber</option>
+          <option value="tdf">Total Dietary Fiber</option>
+          <option value="energy">Energy (kcal/100g)</option>
+          <option value="moisture">Moisture (%)</option>
+          <option value="calcium">Calcium</option>
+          <option value="phosphorus">Phosphorus</option>
+          <option value="cap">Ca:P ratio</option>
+          <option value="sodium">Sodium</option>
+          <option value="potassium">Potassium</option>
+          <option value="magnesium">Magnesium</option>
+          <option value="epa_dha">EPA + DHA</option>
+        </select>
+        <button id="sortDir" class="pill" onclick="toggleSortDir()" style="white-space:nowrap">น้อย → มาก</button>
       </div>
     </div>
     <div class="filter-group" style="flex:1;min-width:160px">
@@ -1419,6 +1443,19 @@ const VLABEL={ok:'✓ ตรวจแล้ว',approx:'≈ ตรวจแล�
 function vBadge(f){const v=f.ver||'unchecked';return `<span class="vbadge v-${v}">${VLABEL[v]}</span>`;}
 // ─── CARDS ───────────────────────────────────────────────────────────────────
 const MAX_ENERGY=600;
+// ─── SORT BY NUTRIENT ─────────────────────────────────────────────────────────
+let sortKey='', sortAsc=true;
+const SORT_LABEL={protein:'Protein',fat:'Fat',carbs:'Carbs',fiber:'Crude Fiber',tdf:'TDF',energy:'Energy',moisture:'Moisture',calcium:'Calcium',phosphorus:'Phosphorus',cap:'Ca:P',sodium:'Sodium',potassium:'Potassium',magnesium:'Magnesium',epa_dha:'EPA + DHA'};
+function sortUnit(k){ return k==='energy'?'kcal/100g':k==='moisture'?'%':k==='cap'?'':getUnit(); }
+function sortFmt(k,v){ return v.toFixed(['protein','fat','carbs','fiber','tdf','energy','moisture'].includes(k)?(k==='energy'||k==='moisture'?1:2):(k==='cap'?2:3)); }
+function setSortKey(k){ sortKey=k; renderCards(); if(currentView==='compare') renderCompare(); }
+function toggleSortDir(){ sortAsc=!sortAsc; document.getElementById('sortDir').textContent=sortAsc?'น้อย → มาก':'มาก → น้อย'; renderCards(); if(currentView==='compare') renderCompare(); }
+function bySortKey(a,b){
+  const va=cmpVal(a,sortKey), vb=cmpVal(b,sortKey);
+  if(va==null&&vb==null) return 0; if(va==null) return 1; if(vb==null) return -1;
+  return sortAsc? va-vb : vb-va;
+}
+
 function renderCards(){
   const foods=getFiltered();
   const grid=document.getElementById('cardGrid');
@@ -1428,6 +1465,7 @@ function renderCards(){
     return;
   }
   let list=foods;
+  if(sortKey) list=list.slice().sort(bySortKey);
   const gpOn=(typeof gpActive==='function')&&gpActive();
   const evs={};
   if(gpOn){
@@ -1435,7 +1473,8 @@ function renderCards(){
     const bad=id=>evs[id].primaryFail||evs[id].floorFail;
     if(patient.onlyPass) list=list.filter(f=>!bad(f.id));
     const tie=gpSortKey();
-    if(patient.conds.length) list=list.slice().sort((a,b)=>(bad(b.id)?0:1)-(bad(a.id)?0:1)||evs[b.id].score-evs[a.id].score||tie(a,b));
+    if(patient.conds.length) list=list.slice().sort((a,b)=>(bad(b.id)?0:1)-(bad(a.id)?0:1)||(sortKey?bySortKey(a,b):0)||evs[b.id].score-evs[a.id].score||tie(a,b));
+    else if(sortKey) list=list.slice().sort(bySortKey);
     if(!list.length){ grid.innerHTML='<div class="empty"><p>ไม่มีอาหารที่ผ่านเกณฑ์โรคที่มาก่อน — ลองเอาตัวกรองออก หรือพิจารณา homemade diet โดย nutritionist</p></div>'; return; }
   }
   grid.innerHTML=list.map(f=>{
@@ -1481,6 +1520,7 @@ function renderCards(){
         </div>
         <div class="energy-bar"><div class="energy-bar-fill" style="width:${energyW}%"></div></div>
       </div>
+      ${sortKey?(()=>{const v=cmpVal(f,sortKey);return `<div class="sort-line">${sortAsc?'▲':'▼'} ${SORT_LABEL[sortKey]}: <b>${v!=null?sortFmt(sortKey,v):'ยังไม่มีข้อมูล'}</b> ${v!=null?sortUnit(sortKey):''}</div>`;})():''}
       ${gpOn?gpCardHTML(f,evs[f.id]):''}
     </div>`;
   }).join('');
@@ -1515,7 +1555,8 @@ function cmpVal(f,key){
   return getVal(f,key) ?? null;
 }
 function renderCompare(){
-  const sel=FOODS.filter(f=>selectedIds.has(f.id));
+  let sel=FOODS.filter(f=>selectedIds.has(f.id));
+  if(sortKey) sel=sel.slice().sort(bySortKey);
   const tbl=document.getElementById('cmpTable');
   if(!sel.length){
     tbl.innerHTML='<tr><td colspan="2" class="empty" style="padding:40px;color:#a0aec0;text-align:center">Select cards to compare</td></tr>';
