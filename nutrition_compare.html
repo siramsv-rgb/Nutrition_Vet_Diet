@@ -197,7 +197,7 @@ tr.highlight{background:#ebf8ff}
         <label class="gp-radio"><input type="checkbox" id="gpOnlyPass" onchange="gpUpdate()">ซ่อนอาหารที่ไม่ผ่านเกณฑ์สำคัญ (โรคที่มาก่อน / NRC)</label>
         <button class="gp-btn" onclick="gpReset()">ล้างข้อมูลผู้ป่วย</button>
       </div>
-      <div class="gp-disclaimer">เครื่องมือช่วยตัดสินใจ ไม่ใช่ prescription · เกณฑ์อ้างอิงจากตารางกฎที่ตรวจทานแล้ว (JFMS 2025, ACVIM, AAHA, NRC 2006, AAFCO) · ตรวจอัตโนมัติเฉพาะ protein, fat, carbs, energy, form และ indication ของสูตร (จับจากข้อความ) — ค่า P, Na, K ต้องตรวจเองจาก product guide</div>
+      <div class="gp-disclaimer">เครื่องมือช่วยตัดสินใจ ไม่ใช่ prescription · เกณฑ์อ้างอิงจากตารางกฎที่ตรวจทานแล้ว (JFMS 2025, ACVIM, AAHA, NRC 2006, AAFCO) · ตรวจอัตโนมัติเฉพาะ protein, fat, carbs, energy, form และ indication ของสูตร (จับจากข้อความ) — P, K, Na ตรวจอัตโนมัติเฉพาะสูตรที่มีข้อมูลแล้ว สูตรอื่นแสดง (ยังไม่มีข้อมูล)</div>
     </div>
   </div>
 
@@ -748,11 +748,11 @@ const FOODS = [
   {id:'hi_kd_dry', brand:"Hill's", name:'k/d Kidney Care', species:'Dog', form:'Dry',
    indication:'CKD / Proteinuria',
    energy_per_100g:399.10,
-   protein_per_100kcal:3.60, fat_per_100kcal:4.86, carbs_per_100kcal:13.16, fiber_per_100kcal:0.35, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:3.60, fat_per_100kcal:4.86, carbs_per_100kcal:13.16, fiber_per_100kcal:0.35, calcium_per_100kcal:0.182, phosphorus_per_100kcal:0.067, potassium_per_100kcal:0.173, sodium_per_100kcal:0.039, magnesium_per_100kcal:0.023, min_src:"hillspet.com US (DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_wet', brand:"Hill's", name:'k/d Kidney Care', species:'Dog', form:'Wet',
    indication:'CKD / Proteinuria',
    energy_per_100g:116.9,
-   protein_per_100kcal:3.46, fat_per_100kcal:5.83, carbs_per_100kcal:10.95, fiber_per_100kcal:0.78, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:3.46, fat_per_100kcal:5.83, carbs_per_100kcal:10.95, fiber_per_100kcal:0.78, calcium_per_100kcal:0.174, phosphorus_per_100kcal:0.060, potassium_per_100kcal:0.198, sodium_per_100kcal:0.040, magnesium_per_100kcal:0.031, min_src:"hillspet.com/hillsvet US (DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kdjd_dry', brand:"Hill's", name:'k/d + j/d', species:'Dog', form:'Dry',
    indication:'CKD + Degenerative Joint Disease',
    energy_per_100g:401.10,
@@ -791,7 +791,7 @@ const FOODS = [
   {id:'hi_hd_dog_dry', brand:"Hill's", name:'h/d Cardiac', species:'Dog', form:'Dry',
    indication:'Heart Disease',
    energy_per_100g:400.20,
-   protein_per_100kcal:4.55, fat_per_100kcal:4.87, carbs_per_100kcal:12.18, fiber_per_100kcal:0.37, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:4.55, fat_per_100kcal:4.87, carbs_per_100kcal:12.18, fiber_per_100kcal:0.37, calcium_per_100kcal:0.161, phosphorus_per_100kcal:0.103, potassium_per_100kcal:0.172, sodium_per_100kcal:0.025, magnesium_per_100kcal:0.032, min_src:"hillspet.com US (DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_brain_jd_dog_dry', brand:"Hill's", name:'Brain Care + j/d', species:'Dog', form:'Dry',
    indication:'Cognitive Support + Joint Care',
    energy_per_100g:364.80,
@@ -855,11 +855,11 @@ const FOODS = [
   {id:'hi_kd_cat_dry', brand:"Hill's", name:'k/d Kidney Care', species:'Cat', form:'Dry',
    indication:'CKD (IRIS Stage 2–4)',
    energy_per_100g:408.30,
-   protein_per_100kcal:6.65, fat_per_100kcal:5.29, carbs_per_100kcal:9.07, fiber_per_100kcal:0.71, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:6.65, fat_per_100kcal:5.29, carbs_per_100kcal:9.07, fiber_per_100kcal:0.71, calcium_per_100kcal:0.193, phosphorus_per_100kcal:0.126, potassium_per_100kcal:0.165, sodium_per_100kcal:0.058, magnesium_per_100kcal:0.017, min_src:"hillspet.com US (DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_cat_wet', brand:"Hill's", name:'k/d Kidney Care', species:'Cat', form:'Wet',
    indication:'CKD (IRIS Stage 2–4)',
    energy_per_100g:116.5,
-   protein_per_100kcal:6.72, fat_per_100kcal:5.14, carbs_per_100kcal:9.36, fiber_per_100kcal:0.60, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:6.72, fat_per_100kcal:5.14, carbs_per_100kcal:9.36, fiber_per_100kcal:0.60, calcium_per_100kcal:0.218, phosphorus_per_100kcal:0.116, potassium_per_100kcal:0.267, sodium_per_100kcal:0.065, magnesium_per_100kcal:0.021, min_src:"Hill's product page (mg/100 kcal)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_es_cat_dry', brand:"Hill's", name:'k/d Early Support', species:'Cat', form:'Dry',
    indication:'Early CKD (IRIS Stage 1–early 2)',
    energy_per_100g:null,
@@ -1022,7 +1022,7 @@ const FOODS = [
   {id:'hi_kd_dog_wet1', brand:"Hill's", name:'k/d Kidney Care - Chicken & Vegetable Stew', species:'Dog', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:99.5,
-   protein_per_100kcal:3.58, fat_per_100kcal:5.48, carbs_per_100kcal:11.69, fiber_per_100kcal:0.67, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:3.58, fat_per_100kcal:5.48, carbs_per_100kcal:11.69, fiber_per_100kcal:0.67, calcium_per_100kcal:0.168, phosphorus_per_100kcal:0.060, potassium_per_100kcal:0.224, sodium_per_100kcal:0.034, magnesium_per_100kcal:0.032, min_src:"Hill's US product sheet (Valley Vet, DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_dog_wet2', brand:"Hill's", name:'k/d Kidney Care - Beef & Vegetable Stew', species:'Dog', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:100.8,
@@ -1030,7 +1030,7 @@ const FOODS = [
   {id:'hi_kd_dog_wet3', brand:"Hill's", name:'k/d Kidney Care - Chicken Loaf', species:'Dog', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:116.9,
-   protein_per_100kcal:3.46, fat_per_100kcal:5.83, carbs_per_100kcal:10.95, fiber_per_100kcal:0.78, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:3.46, fat_per_100kcal:5.83, carbs_per_100kcal:10.95, fiber_per_100kcal:0.78, calcium_per_100kcal:0.174, phosphorus_per_100kcal:0.060, potassium_per_100kcal:0.198, sodium_per_100kcal:0.040, magnesium_per_100kcal:0.031, min_src:"hillspet.com/hillsvet US (DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_dog_wet4', brand:"Hill's", name:'k/d Kidney Care - Lamb Loaf', species:'Dog', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:119.5,
@@ -1207,11 +1207,11 @@ const FOODS = [
   {id:'hi_kd_cat_wet2', brand:"Hill's", name:'k/d Kidney Care - Chicken & Vegetable Stew', species:'Cat', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:86.6,
-   protein_per_100kcal:6.74, fat_per_100kcal:5.54, carbs_per_100kcal:8.39, fiber_per_100kcal:0.70, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:6.74, fat_per_100kcal:5.54, carbs_per_100kcal:8.39, fiber_per_100kcal:0.70, calcium_per_100kcal:0.172, phosphorus_per_100kcal:0.109, potassium_per_100kcal:0.247, sodium_per_100kcal:0.057, magnesium_per_100kcal:0.013, min_src:"Hill's US product sheet (Valley Vet, DM%)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_cat_wet3', brand:"Hill's", name:'k/d Kidney Care - Chicken Pâté', species:'Cat', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:116.5,
-   protein_per_100kcal:6.72, fat_per_100kcal:5.14, carbs_per_100kcal:9.36, fiber_per_100kcal:0.60, src:"Hill's US (hillspet.com)", ver:'ok'},
+   protein_per_100kcal:6.72, fat_per_100kcal:5.14, carbs_per_100kcal:9.36, fiber_per_100kcal:0.60, calcium_per_100kcal:0.218, phosphorus_per_100kcal:0.116, potassium_per_100kcal:0.267, sodium_per_100kcal:0.065, magnesium_per_100kcal:0.021, min_src:"Hill's product page (mg/100 kcal)", src:"Hill's US (hillspet.com)", ver:'ok'},
   {id:'hi_kd_cat_wet4', brand:"Hill's", name:'k/d Kidney Care - Tuna Pâté', species:'Cat', form:'Wet',
    indication:'Chronic Kidney Disease',
    energy_per_100g:111.7,
@@ -1635,8 +1635,8 @@ const RULES = {
       {kind:'num', n:'protein', min:7.4, max:9.0, src:'JFMS 2025 (early-stage CKD diets 74–87 g/1000 kcal)'},
       {kind:'wet', src:'Wet ≥60% moisture (Royal Canin Academy)'},
       {kind:'rank', dir:'high', src:'Energy-dense, palatable (JFMS 2025)'},
-      {kind:'manual', text:'Phosphorus 0.10–0.15 g/100 kcal (ไม่ต่ำกว่า 0.10 เสี่ยง hypercalcaemia)', src:'JFMS 2025'},
-      {kind:'manual', text:'Potassium 0.14–0.26 g/100 kcal (เลือกตัวสูงถ้า hypokalaemia)', src:'Cline 2016'},
+      {kind:'num', n:'phosphorus', min:0.10, max:0.15, src:'JFMS 2025 (ไม่ต่ำกว่า 0.10 เสี่ยง hypercalcaemia)'},
+      {kind:'num', n:'potassium', min:0.14, max:0.26, src:'Cline 2016 (เลือกตัวสูงถ้า hypokalaemia)'},
       {kind:'manual', text:'Renal claim / alkalinising', src:'JFMS 2025'},
     ],
     ckd_late: [
@@ -1644,7 +1644,7 @@ const RULES = {
       {kind:'num', n:'protein', min:5.8, max:8.2, src:'Cline 2016 (feline renal diets 58–82 g/1000 kcal)'},
       {kind:'wet', src:'Wet ≥60% moisture'},
       {kind:'rank', dir:'high', src:'Energy-dense, palatable'},
-      {kind:'manual', text:'Phosphorus 0.06–0.135 g/100 kcal; titrate ตาม serum P, Ca, FGF23', src:'Cline 2016; VIN Rounds'},
+      {kind:'num', n:'phosphorus', min:0.06, max:0.135, src:'Cline 2016; VIN Rounds (titrate ตาม serum P, Ca, FGF23)'},
     ],
     dm: [
       {kind:'ind', re:/diabet|glucose/i, label:'DM diet'},
@@ -1674,7 +1674,7 @@ const RULES = {
     ckd: [
       {kind:'ind', re:/kidney|renal|ckd|multi-organ/i, label:'Renal diet'},
       {kind:'num', n:'protein', min:2.5, max:5.5, src:'Cline 2016 (canine renal diets 25–55 g/1000 kcal)'},
-      {kind:'manual', text:'Phosphorus 0.04–0.12 g/100 kcal', src:'Cline 2016'},
+      {kind:'num', n:'phosphorus', min:0.04, max:0.12, src:'Cline 2016'},
       {kind:'manual', text:'Controlled Na/K, omega-3', src:'ACVIM 2024'},
     ],
     pancreatitis: [{kind:'num', n:'fat', max:3.5, src:'Purina Institute (<3.5 g/100 kcal)'}],
@@ -1686,8 +1686,8 @@ const RULES = {
       {kind:'manual', text:'Highly digestible, egg/dairy/soy protein, ไม่มี organ meat; ไม่มี HE ไม่ต้อง restrict', src:'VIN Rounds; Merck'},
     ],
     mmvd_b1: [{kind:'info', text:'ACVIM 2019: Stage B1 ไม่ต้องปรับอาหาร'}],
-    mmvd_b2: [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'manual', text:'Sodium 0.080–0.099 g/100 kcal (รวม treats)', src:'ACVIM 2019'}],
-    mmvd_c:  [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'manual', text:'Sodium 0.050–0.079 g/100 kcal; พลังงาน ~60 kcal/kg/วัน', src:'ACVIM 2019'}],
+    mmvd_b2: [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'num', n:'sodium', min:0.080, max:0.099, src:'ACVIM 2019 (รวม treats; อย่า restrict เกินในระยะนี้)'}],
+    mmvd_c:  [{kind:'ind', re:/cardi|heart/i, label:'Cardiac diet', soft:true}, {kind:'num', n:'sodium', min:0.050, max:0.079, src:'ACVIM 2019'}, {kind:'info', text:'MMVD C: พลังงาน ~60 kcal/kg/วัน'}],
     obesity: [
       {kind:'ind', re:/obes|overweight|weight/i, label:'Weight-loss diet'},
       {kind:'num', n:'protein', min:6.0, minDeep:7.9, src:'AAHA 2021 (80% RER: ≥6.0; 60% RER: ≥7.9)'},
@@ -1720,7 +1720,8 @@ const PAIRS = [
   {sp:'Dog', a:['obesity'], b:['caox'], type:'ok', text:'เข้ากันได้ — ใช้ multifunction diet urinary + weight loss ก่อน', src:'VIN Rounds Case 4'},
 ];
 
-const NLABEL = {protein:'Protein', fat:'Fat', carbs:'Carbs (NFE)'};
+const NLABEL = {protein:'Protein', fat:'Fat', carbs:'Carbs (NFE)', phosphorus:'Phosphorus', potassium:'Potassium', sodium:'Sodium'};
+const MINERALS=['phosphorus','potassium','sodium'];
 
 let patient = {species:null, stage:'adult', bw:null, ibw:null, kcal:null, conds:[], priority:null, he:false, currentId:'', onlyPass:false};
 
@@ -1870,6 +1871,10 @@ function evalFood(f){
       if(red) floorFail=true;
     }
   });
+  if(patient.species==='Cat' && f.phosphorus_per_100kcal!=null){
+    if(f.phosphorus_per_100kcal>0.5) floors.push({n:'phosphorus',level:'yellow',text:`P ${f.phosphorus_per_100kcal.toFixed(3)} > AAFCO 2026 max 0.5`});
+    if(f.calcium_per_100kcal!=null && f.calcium_per_100kcal/f.phosphorus_per_100kcal<1) floors.push({n:'calcium',level:'yellow',text:`Ca:P ${(f.calcium_per_100kcal/f.phosphorus_per_100kcal).toFixed(2)} < 1 (AAFCO 2026)`});
+  }
   // Protein requirement check (adult, needs BW + kcal)
   let pcheck=null;
   const dk=dietKcal(), w=(patient.conds.includes('obesity')&&patient.ibw)?patient.ibw:patient.bw;
@@ -1956,7 +1961,7 @@ function gpCardHTML(f,ev){
   const groups=[];
   ev.res.forEach(x=>{let g=groups.find(g=>g.c===x.r.cond); if(!g){g={c:x.r.cond,p:x.r.primary,items:[]};groups.push(g);} g.items.push(x);});
   const lines=groups.map(g=>`<div class="gp-cname">${condLabel(g.c)}${g.p&&groups.length>1?' ★':''}</div>`+g.items.map(x=>{
-    const v = x.val==null?'—':(typeof x.val==='number'?x.val.toFixed(x.r.kind==='perkg'?2:1):x.val);
+    const v = x.val==null?(x.st==='na'?'(ยังไม่มีข้อมูล)':'—'):(typeof x.val==='number'?x.val.toFixed(x.r.kind==='perkg'||MINERALS.includes(x.r.n)?(x.r.kind==='perkg'?2:3):1):x.val);
     const nm = x.r.kind==='wet'?'Form':x.r.kind==='perkg'?'Protein/kg':(x.r.kind==='ind'||x.r.kind==='wetOrInd')?'Indication':x.r.kind==='contra'?'Not recommended':NLABEL[x.r.n];
     return `<div class="gp-line gp-${x.st}" title="${x.r.src||''}"><span>${STL[x.st]} ${nm} ${v}</span><span class="gp-rng">${x.rng}</span></div>`;
   }).join('')).join('');
