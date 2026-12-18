@@ -1261,6 +1261,43 @@ const FOODS = [
    energy_per_100g:80.2,
    protein_per_100kcal:9.6, fat_per_100kcal:4.0, carbs_per_100kcal:9.1, fiber_per_100kcal:0.2, src:"Hill's US: ยืนยันพลังงานได้ แต่หน้าเว็บไม่แสดงค่าสารอาหาร", ver:'approx'},
 
+  // ── Royal Canin Clinical Alliance (F4S Product Book TH 2026) ──
+  {id:'rc_uro_hypo_dog_dry', brand:'Royal Canin', name:'Urinary S/O + Hypoallergenic', species:'Dog', form:'Dry',
+   indication:'Struvite / Calcium Oxalate Urolithiasis + Adverse Food Reaction',
+   energy_per_100g:371.20,
+   protein_per_100kcal:5.39, fat_per_100kcal:4.04, carbs_per_100kcal:12.07, fiber_per_100kcal:0.65, tdf_per_100kcal:1.86,
+   moisture_pct:9.5, calcium_per_100kcal:0.154, phosphorus_per_100kcal:0.135, sodium_per_100kcal:0.331, potassium_per_100kcal:0.216, magnesium_per_100kcal:0.011, epa_dha_per_100kcal:0.094,
+   not_for:['ckd', 'mmvd_b2', 'mmvd_c', 'growth'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
+  {id:'rc_renal_hypo_dog_dry', brand:'Royal Canin', name:'Renal + Hypoallergenic', species:'Dog', form:'Dry',
+   indication:'CKD (IRIS late 2–4 / proteinuria) + Adverse Food Reaction',
+   energy_per_100g:403.10,
+   protein_per_100kcal:3.47, fat_per_100kcal:4.71, carbs_per_100kcal:12.65, fiber_per_100kcal:0.57, tdf_per_100kcal:1.66,
+   moisture_pct:9.5, calcium_per_100kcal:0.074, phosphorus_per_100kcal:0.045, sodium_per_100kcal:0.087, potassium_per_100kcal:0.149, magnesium_per_100kcal:0.015, epa_dha_per_100kcal:0.124,
+   not_for:['pancreatitis', 'hypertg', 'growth'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
+  {id:'rc_gi_lf_hypo_dog_dry', brand:'Royal Canin', name:'Gastrointestinal Low Fat + Hypoallergenic', species:'Dog', form:'Dry',
+   indication:'GI Disease / Pancreatitis / Hyperlipidemia / PLE + Adverse Food Reaction',
+   energy_per_100g:350.80,
+   protein_per_100kcal:7.13, fat_per_100kcal:1.99, carbs_per_100kcal:14.54, fiber_per_100kcal:0.37, tdf_per_100kcal:1.65,
+   moisture_pct:9.5, calcium_per_100kcal:0.228, phosphorus_per_100kcal:0.171, sodium_per_100kcal:0.114, potassium_per_100kcal:0.171, magnesium_per_100kcal:0.023, epa_dha_per_100kcal:0.043,
+   not_for:['growth'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
+  {id:'rc_gi_hp_cat_dry', brand:'Royal Canin', name:'Gastrointestinal Hydrolysed Protein', species:'Cat', form:'Dry',
+   indication:'Chronic Enteropathy / Adverse Food Reaction (Hydrolysed)',
+   energy_per_100g:403.70,
+   protein_per_100kcal:7.68, fat_per_100kcal:4.95, carbs_per_100kcal:7.73, fiber_per_100kcal:1.16, tdf_per_100kcal:2.6,
+   moisture_pct:5.5, calcium_per_100kcal:0.173, phosphorus_per_100kcal:0.149, sodium_per_100kcal:0.161, potassium_per_100kcal:0.248, magnesium_per_100kcal:0.012, epa_dha_per_100kcal:0.099,
+   not_for:['growth', 'pss'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
+  {id:'rc_cardiac_cat_dry', brand:'Royal Canin', name:'Cardiac', species:'Cat', form:'Dry',
+   indication:'Cardiac Disease (HCM / CHF)',
+   energy_per_100g:375.00,
+   protein_per_100kcal:12.19, fat_per_100kcal:3.47, carbs_per_100kcal:5.97, fiber_per_100kcal:1.73, tdf_per_100kcal:4.16,
+   moisture_pct:5.5, calcium_per_100kcal:0.32, phosphorus_per_100kcal:0.24, sodium_per_100kcal:0.067, potassium_per_100kcal:0.187, magnesium_per_100kcal:0.019, epa_dha_per_100kcal:0.072,
+   not_for:['ckd_early', 'ckd_late', 'growth'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
+  {id:'rc_uro_bc_cat_dry', brand:'Royal Canin', name:'Urinary S/O + Bladder Comfort', species:'Cat', form:'Dry',
+   indication:'Struvite / Oxalate Urolithiasis / FIC (Multifunction)',
+   energy_per_100g:356.30,
+   protein_per_100kcal:9.54, fat_per_100kcal:3.09, carbs_per_100kcal:9.74, fiber_per_100kcal:1.54, tdf_per_100kcal:3.65,
+   moisture_pct:5.5, calcium_per_100kcal:0.309, phosphorus_per_100kcal:0.281, sodium_per_100kcal:0.337, potassium_per_100kcal:0.225, magnesium_per_100kcal:0.02, epa_dha_per_100kcal:0.191,
+   not_for:['ckd_early', 'ckd_late', 'growth'], src:"RC Clinical Alliance F4S Product Book TH 2026", ver:'ok'},
 ];
 
 // Compute per100g from per100kcal × energy/100
@@ -1814,6 +1851,12 @@ function evalFood(f){
     else if(st==='fail'){ if(r.primary) primaryFail=true; else anySecFail=true; }
     res.push({r,st,val,rng});
   });
+  // manufacturer "not recommended in case of"
+  if(Array.isArray(f.not_for)){
+    const sel=patient.conds.concat(patient.stage==='growth'?['growth']:[]);
+    sel.filter(c=>f.not_for.includes(c)).forEach(c=>{ primaryFail=true;
+      res.push({r:{kind:'contra',cond:c,primary:true,src:f.src},st:'fail',val:null,rng:'ผู้ผลิตไม่แนะนำ'}); });
+  }
   // NRC / AAFCO floors
   const fl=FLOORS[patient.species][patient.stage];
   const floors=[];
@@ -1914,7 +1957,7 @@ function gpCardHTML(f,ev){
   ev.res.forEach(x=>{let g=groups.find(g=>g.c===x.r.cond); if(!g){g={c:x.r.cond,p:x.r.primary,items:[]};groups.push(g);} g.items.push(x);});
   const lines=groups.map(g=>`<div class="gp-cname">${condLabel(g.c)}${g.p&&groups.length>1?' ★':''}</div>`+g.items.map(x=>{
     const v = x.val==null?'—':(typeof x.val==='number'?x.val.toFixed(x.r.kind==='perkg'?2:1):x.val);
-    const nm = x.r.kind==='wet'?'Form':x.r.kind==='perkg'?'Protein/kg':(x.r.kind==='ind'||x.r.kind==='wetOrInd')?'Indication':NLABEL[x.r.n];
+    const nm = x.r.kind==='wet'?'Form':x.r.kind==='perkg'?'Protein/kg':(x.r.kind==='ind'||x.r.kind==='wetOrInd')?'Indication':x.r.kind==='contra'?'Not recommended':NLABEL[x.r.n];
     return `<div class="gp-line gp-${x.st}" title="${x.r.src||''}"><span>${STL[x.st]} ${nm} ${v}</span><span class="gp-rng">${x.rng}</span></div>`;
   }).join('')).join('');
   const fl=ev.floors.map(x=>`<div class="gp-line gp-${x.level==='red'?'fail':'near'}"><span>${x.level==='red'?'✗':'ⓘ'} ${x.text}</span></div>`).join('');
