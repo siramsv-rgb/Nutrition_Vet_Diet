@@ -1726,6 +1726,7 @@ const CONDITIONS = {
     {id:'mmvd_b1',      label:'MMVD B1',                  prio:9},
     {id:'mmvd_b2',      label:'MMVD B2',                  prio:5},
     {id:'mmvd_c',       label:'MMVD C',                   prio:5},
+    {id:'dm',           label:'Diabetes mellitus',        prio:6},
     {id:'obesity',      label:'Obesity',                  prio:7},
     {id:'caox',         label:'CaOx urolithiasis',        prio:8},
   ],
@@ -1798,6 +1799,13 @@ const RULES = {
       {kind:'rank', dir:'low', src:'Low energy density (ไม่มีเกณฑ์ตัวเลข — AAHA 2021)'},
     ],
     caox: [{kind:'wetOrInd', re:/oxalate/i, label:'Wet หรือ CaOx claim', src:'VIN Rounds Case 4'}, {kind:'info', text:'ถ้าใช้ dry ให้เติมน้ำ เป้า USG <1.020'}],
+    dm: [
+      {kind:'ind', re:/diabet|glyco|glucose/i, label:'DM diet', soft:true},
+      {kind:'wet', src:'AAHA 2026 (canned ดีกว่า dry: simple carbohydrate น้อยกว่า น้ำมากกว่า พลังงานต่ำกว่า)'},
+      {kind:'manual', text:'Fiber ทั้ง soluble และ insoluble ช่วยลด postprandial hyperglycaemia — ถ้าใช้อาหาร fiber ปกติ เสริม psyllium ฟักทอง หรือถั่วแขกได้', src:'AAHA 2026'},
+      {kind:'info', text:'ตัวผอม: เป้าคือเพิ่มน้ำหนักและกล้ามเนื้อ ใช้ maintenance หรืออาหารพลังงานสูงกว่าได้ ไม่ต้อง high-fibre (AAHA 2026)'},
+      {kind:'info', text:'ให้อาหารปริมาณและเวลาเดิมทุกวัน คู่กับเวลาฉีด insulin; ลดน้ำหนักไม่เกิน 2%/สัปดาห์ (AAHA 2026)'},
+    ],
   },
 };
 
@@ -1821,6 +1829,9 @@ const PAIRS = [
   {sp:'Dog', a:['ckd'], b:['pancreatitis','hypertg'], type:'conflict', text:'แทบไม่มี commercial diet — เลือก renal diet ที่ fat ไม่สูงกว่าอาหารเดิม หรือ homemade โดย nutritionist', src:'ACVIM 2024; VIN Rounds'},
   {sp:'Dog', a:['pancreatitis'], b:['hypertg'], type:'ok', text:'เข้ากันได้ — low fat เป็นเป้าร่วม', src:'ACVIM 2024'},
   {sp:'Dog', a:['pss'], b:['ce_afr'], type:'few', text:'เข้ากันได้แต่สินค้าน้อย — หา novel/hydrolysed ที่ protein ใกล้ hepatic diet', src:'VIN Rounds Case 3'},
+  {sp:'Dog', a:['dm'], b:['pancreatitis','hypertg'], type:'ok', text:'เข้ากันได้ — จำกัด fat (<30% ME) มาก่อน แล้วเลือกสูตร low fat ที่ fiber สูง/carbs ต่ำ', src:'Purina Institute; Fleeman & Rand'},
+  {sp:'Dog', a:['dm'], b:['obesity'], type:'ok', text:'เข้ากันได้ — weight-loss diet ที่ fiber สูงช่วยทั้งสองโรค', src:'AAHA 2026'},
+  {sp:'Dog', a:['dm'], b:['ckd','ce_afr','pss'], type:'few', text:'ความต้องการของโรคร่วมมักมาก่อนเบาหวาน — ใช้ diet ของโรคร่วม แล้วคุมน้ำตาลด้วย insulin และเวลาให้อาหารที่สม่ำเสมอ', src:'Fleeman & Rand (Purina)'},
   {sp:'Dog', a:['obesity'], b:['caox'], type:'ok', text:'เข้ากันได้ — ใช้ multifunction diet urinary + weight loss ก่อน', src:'VIN Rounds Case 4'},
 ];
 
@@ -1998,7 +2009,13 @@ function gpSortKey(){ // tie-breakers: energy rank rules, then lowest carbs when
   const prim=ranks.find(r=>r.primary)||ranks[0];
   return (a,b)=>{
     if(prim){ const d=(a.energy_per_100g||0)-(b.energy_per_100g||0); if(d) return prim.dir==='low'?d:-d; }
-    if(patient.conds.includes('dm')) return (a.carbs_per_100kcal??99)-(b.carbs_per_100kcal??99);
+    if(patient.conds.includes('dm')){
+      if(patient.species==='Dog'){ // AAHA 2026: soluble + insoluble fibre for diabetic dogs
+        const fb=f=>f.tdf_per_100kcal??(f.fiber_per_100kcal!=null?f.fiber_per_100kcal*2:0);
+        const d=fb(b)-fb(a); if(Math.abs(d)>0.05) return d;
+      }
+      return (a.carbs_per_100kcal??99)-(b.carbs_per_100kcal??99);
+    }
     return 0;
   };
 }
